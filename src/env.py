@@ -33,9 +33,9 @@ class MultiBolasEnv(ParallelEnv):
         self.btn_start_rect = pygame.Rect(50, 440, 150, 40)
         self.btn_stop_rect = pygame.Rect(300, 440, 150, 40)
 
-        # Initial positions to prevent AttributeError before reset
-        self.red = np.array([10, 10], dtype=np.float32)
-        self.blue = np.array([90, 90], dtype=np.float32)
+        # Initial random positions to prevent AttributeError before reset
+        self.red = np.random.uniform(0, self.size, size=(2,)).astype(np.float32)
+        self.blue = np.random.uniform(0, self.size, size=(2,)).astype(np.float32)
 
     @functools.lru_cache(maxsize=None)
     def observation_space(self, agent):
@@ -47,8 +47,10 @@ class MultiBolasEnv(ParallelEnv):
 
     def reset(self, seed=None, options=None):
         self.agents = self.possible_agents[:]
-        self.red = np.array([10, 10], dtype=np.float32)
-        self.blue = np.array([90, 90], dtype=np.float32)
+        
+        # Posiciones aleatorias en cada reset
+        self.red = np.random.uniform(0, self.size, size=(2,)).astype(np.float32)
+        self.blue = np.random.uniform(0, self.size, size=(2,)).astype(np.float32)
 
         observations = {
             "red": np.concatenate([self.red, self.blue]),
