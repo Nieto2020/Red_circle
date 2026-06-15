@@ -23,8 +23,20 @@ def interactive_session():
 
     # 3. Configurar el modelo
     if os.path.exists(MODEL_PATH + ".zip"):
-        print(f"Cargando modelo desde {MODEL_PATH}...")
-        model = PPO.load(MODEL_PATH, env=env)
+        try:
+            print(f"Cargando modelo desde {MODEL_PATH}...")
+            model = PPO.load(MODEL_PATH, env=env)
+        except ValueError:
+            print("AVISO: El modelo guardado no es compatible con el nuevo espacio de acciones/observaciones.")
+            print("Iniciando una nueva inteligencia desde cero...")
+            model = PPO(
+                "MlpPolicy", 
+                env, 
+                verbose=0,
+                learning_rate=0.001,
+                n_steps=512,
+                batch_size=128
+            )
     else:
         print("Creando nueva inteligencia...")
         model = PPO(

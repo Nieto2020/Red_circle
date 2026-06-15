@@ -1,18 +1,20 @@
 # Contexto del Proyecto - Red Circle
 
 ## Objetivo
-Desarrollar un sistema de persecución multi-agente donde una IA (Roja) aprende a atrapar a otra (Azul), mientras que la Azul aprende (o se mueve) para evitar ser capturada.
+Desarrollar un sistema de persecución multi-agente asimétrico donde una IA (Roja) aprende a capturar a otra (Azul), y la Azul aprende a evadirla.
 
-## Arquitectura del Código
-1.  **Entorno (`src/env.py`)**: Implementación de `ParallelEnv` de PettingZoo. Gestiona la física, las recompensas y la interfaz Pygame con botones interactivos.
-2.  **Aprendizaje (`interactive_train.py`)**: Utiliza `Stable Baselines3` con el algoritmo PPO. Implementa una sincronización bidireccional entre el modelo de RL y la visualización.
-3.  **Control de Flujo (`src/callbacks.py`)**: Un callback personalizado permite que Pygame siga respondiendo a eventos (como el botón de parada) durante el bucle de entrenamiento de la librería SB3.
+## Arquitectura Técnica
+- **Motor de Entorno**: PettingZoo `ParallelEnv` personalizado (`src/env.py`).
+- **Librería de RL**: Stable Baselines3 (PPO).
+- **Adaptación Multi-Agente**: Supersuit para vectorización y compatibilidad con SB3.
+- **Visualización**: Pygame integrado en el entorno.
 
-## Lógica de Recompensas
-- **Roja**: Recompensa = `-distancia`. Se incentiva la reducción de la distancia al objetivo.
-- **Azul**: Recompensa = `+distancia`. Se incentiva aumentar la distancia al perseguidor.
+## Mecánicas de Juego
+- **Acciones**: 5 posibles movimientos (Arriba, Abajo, Izquierda, Derecha, Quieto).
+- **Observaciones**: Coordenadas relativas de ambos agentes [x_propio, y_propio, x_rival, y_rival].
+- **Recompensas**: Basadas puramente en la distancia euclidiana entre agentes. Se eliminaron penalizaciones por colisión con muros para simplificar el aprendizaje del movimiento básico.
 
-## Organización de Archivos
-- Core Logic: `src/`
-- Model Persistence: `models/` (los archivos .zip se guardan aquí para no ensuciar la raíz).
-- Entry Points: Los scripts ejecutables se mantienen en la raíz para facilitar el acceso rápido del usuario.
+## Flujo de Trabajo
+1.  **Entrenamiento Masivo**: Uso de `train_cli.py` para generar datos rápidamente usando múltiples núcleos de CPU.
+2.  **Validación e Interacción**: Uso de `interactive_train.py` para supervisar el comportamiento, realizar ajustes finos mediante entrenamiento visual y guardar el progreso final en `models/`.
+3.  **Persistencia**: Gestión automática de archivos `.zip` y manejo de errores por incompatibilidad de espacios de acciones.

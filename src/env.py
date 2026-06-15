@@ -14,9 +14,9 @@ class MultiBolasEnv(ParallelEnv):
         self.possible_agents = ["red", "blue"]
         self.agents = self.possible_agents[:]
 
-        # Action space: 0: up, 1: down, 2: left, 3: right
+        # Action space: 0: up, 1: down, 2: left, 3: right, 4: stay still
         self.action_spaces = {
-            agent: Discrete(4) for agent in self.possible_agents
+            agent: Discrete(5) for agent in self.possible_agents
         }
         
         # Observation space: [x1, y1, x2, y2]
