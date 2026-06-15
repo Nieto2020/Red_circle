@@ -1,24 +1,44 @@
-from env_multi_bolas import MultiBolasEnv
+import pygame
 import numpy as np
+from src.env import MultiBolasEnv
 
-env = MultiBolasEnv(render_mode="human")
-observations, infos = env.reset()
+def main():
+    # Inicializar el entorno con renderizado
+    env = MultiBolasEnv(render_mode="human")
+    env.reset()
 
-print("Estado inicial (observations):", observations)
-
-for step in range(100):
-    # Generar acciones para todos los agentes activos
-    actions = {agent: env.action_space(agent).sample() for agent in env.agents}
+    running = True
     
-    observations, rewards, terminations, truncations, infos = env.step(actions)
+    print("\n--- Test Environment Interactivo ---")
+    print("El entorno se ejecutará indefinidamente.")
+    print("Presiona 'Parar/Guardar' para salir y cerrar.")
 
-    print(f"Step {step+1}")
-    print("Obs:", observations)
-    print("Rewards:", rewards)
-    print("Terminations:", terminations)
+    while running:
+        # Dibujar el entorno
+        env.render()
 
-    if any(terminations.values()):
-        print("Fin del episodio (Atrapado o terminado)")
-        break
+        # Manejar eventos de Pygame
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1: # Click izquierdo
+                    mouse_pos = pygame.mouse.get_pos()
+                    
+                    # Botón Parar/Guardar (rojo)
+                    if env.btn_stop_rect.collidepoint(mouse_pos):
+                        print("Deteniendo y cerrando entorno...")
+                        running = False
 
-env.close()
+        # Lógica de movimiento aleatorio
+        if len(env.agents) > 0:
+            actions = {agent: env.action_space(agent).sample() for agent in env.agents}
+            env.step(actions)
+        else:
+            env.reset()
+
+    env.close()
+
+if __name__ == "__main__":
+    main()
